@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sky Max</title>
+  <meta name="theme-color" content="#0B0D0B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Sky Max">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icones/icone-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400..800&display=swap">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <div id="ecran-chargement" class="ecran-centre"><p class="discret">Chargement…</p></div>
+
+  <section id="ecran-connexion" class="ecran-centre" hidden>
+    <img src="icones/icone.svg" alt="" width="76" height="76">
+    <h1 class="logo">Sky Max</h1>
+    <p class="discret">Connecte-toi avec ton compte Google pour retrouver tes pliages sur ton téléphone et ton PC.</p>
+    <button id="btn-connexion" class="btn-principal" type="button">Se connecter avec Google</button>
+    <p id="erreur-connexion" class="erreur" role="alert"></p>
+  </section>
+
+  <div id="ecran-appli" hidden>
+    <p id="bandeau" class="bandeau" role="status" hidden></p>
+
+    <nav class="barre-nav" aria-label="Navigation">
+      <span class="nav-marque">Sky Max</span>
+      <button type="button" data-aller="pliages" aria-current="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 7 0 0 1 18 0M3 11l9 10 9-10M8.5 11l3.5 10 3.5-10"/></svg>Pliages
+      </button>
+      <button type="button" data-aller="personnes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg>Personnes
+      </button>
+      <button type="button" data-aller="releves">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Relevés
+      </button>
+    </nav>
+
+    <!-- Comptage du jour (téléphone) -->
+    <main id="vue-pliages" class="vue">
+      <header class="tete">
+        <div>
+          <p class="marque">Sky Max</p>
+          <button id="btn-date" class="btn-date" type="button" aria-label="Changer de jour"></button>
+          <input id="champ-date" type="date" class="champ-cache" tabindex="-1" aria-hidden="true">
+        </div>
+        <p class="totaux" id="totaux"></p>
+      </header>
+      <div class="regle" aria-hidden="true"></div>
+      <p id="autre-jour" class="autre-jour" hidden>
+        <span id="autre-jour-texte"></span>
+        <button id="btn-aujourdhui" class="btn-texte" type="button">Revenir à aujourd'hui</button>
+      </p>
+
+      <div class="segment" role="tablist" aria-label="Catégorie">
+        <button type="button" role="tab" data-cat="urssaf" aria-selected="true">URSSAF</button>
+        <button type="button" role="tab" data-cat="especes" aria-selected="false">Espèces</button>
+      </div>
+
+      <div class="colonnes">
+        <section class="colonne" data-type="solo">
+          <h2 class="col-titre"><span>Solo <small id="prix-solo"></small></span><b id="n-solo">0</b></h2>
+          <div class="tuiles" id="tuiles-solo"></div>
+          <button class="btn-ajout" type="button" data-ajout="solo">+ Personne</button>
+        </section>
+        <section class="colonne" data-type="tandem">
+          <h2 class="col-titre"><span>Tandem <small id="prix-tandem"></small></span><b id="n-tandem">0</b></h2>
+          <div class="tuiles" id="tuiles-tandem"></div>
+          <button class="btn-ajout" type="button" data-ajout="tandem">+ Personne</button>
+        </section>
+      </div>
+
+      <footer class="pied-comptage">
+        <p id="dernier" class="dernier"></p>
+        <button id="btn-annuler" class="btn-contour" type="button">Annuler</button>
+      </footer>
+    </main>
+
+    <!-- Personnes -->
+    <main id="vue-personnes" class="vue large" hidden>
+      <header class="tete-page">
+        <h1>Personnes</h1>
+        <button id="btn-nouvelle" class="btn-principal" type="button">Ajouter une personne</button>
+      </header>
+      <div class="regle" aria-hidden="true"></div>
+      <div class="filtres">
+        <input id="recherche-personnes" type="search" placeholder="Rechercher un nom, une société…" autocomplete="off">
+        <select id="filtre-cat" aria-label="Catégorie">
+          <option value="">Toutes</option>
+          <option value="urssaf">URSSAF</option>
+          <option value="especes">Espèces</option>
+          <option value="archives">Archivées</option>
+        </select>
+      </div>
+      <ul class="liste-personnes" id="liste-personnes"></ul>
+    </main>
+
+    <!-- Fiche d'une personne -->
+    <main id="vue-fiche" class="vue large" hidden>
+      <button class="btn-retour" type="button" data-aller="personnes">← Personnes</button>
+      <h1 id="titre-fiche"></h1>
+      <div class="fiche-grille">
+        <form id="form-fiche" class="form-fiche" autocomplete="off">
+          <label class="champ champ-large"><span>Nom affiché sur le tapis *</span><input name="nom" required maxlength="30"></label>
+          <label class="champ"><span>Prénom</span><input name="prenom"></label>
+          <label class="champ"><span>Nom</span><input name="nomFamille"></label>
+          <label class="champ"><span>Téléphone</span><input name="tel" type="tel" inputmode="tel"></label>
+          <label class="champ"><span>E-mail</span><input name="email" type="email" inputmode="email"></label>
+          <label class="champ"><span>Société</span><input name="societe"></label>
+          <label class="champ"><span>SIRET</span><input name="siret" inputmode="numeric" maxlength="17"></label>
+          <label class="champ champ-large"><span>Adresse</span><textarea name="adresse" rows="2"></textarea></label>
+          <fieldset class="champ champ-large">
+            <legend>Catégorie</legend>
+            <div class="choix">
+              <label><input type="radio" name="cat" value="urssaf"> URSSAF</label>
+              <label><input type="radio" name="cat" value="especes"> Espèces</label>
+            </div>
+          </fieldset>
+          <fieldset class="champ champ-large">
+            <legend>Colonnes du tapis</legend>
+            <div class="choix">
+              <label><input type="checkbox" name="solo"> Solo</label>
+              <label><input type="checkbox" name="tandem"> Tandem</label>
+            </div>
+          </fieldset>
+          <label class="champ champ-large"><span>Notes</span><textarea name="notes" rows="2"></textarea></label>
+          <p id="erreur-fiche" class="erreur champ-large" role="alert"></p>
+          <div class="actions champ-large">
+            <button class="btn-principal" type="submit">Enregistrer</button>
+            <button id="btn-archiver" class="btn-texte" type="button"></button>
+          </div>
+        </form>
+        <section class="historique" id="historique" aria-live="polite"></section>
+      </div>
+    </main>
+
+    <!-- Relevés et statistiques (PC) -->
+    <main id="vue-releves" class="vue large" hidden>
+      <header class="tete-page">
+        <h1>Relevés</h1>
+        <p class="discret" id="periode-texte"></p>
+      </header>
+      <div class="regle" aria-hidden="true"></div>
+      <div class="barre-periode">
+        <div class="presets" id="presets">
+          <button type="button" data-periode="weekend" aria-pressed="true">Dernier week-end</button>
+          <button type="button" data-periode="mois" aria-pressed="false">Ce mois-ci</button>
+          <button type="button" data-periode="mois-1" aria-pressed="false">Mois dernier</button>
+          <button type="button" data-periode="annee" aria-pressed="false">Cette année</button>
+          <button type="button" data-periode="annee-1" aria-pressed="false">Année dernière</button>
+        </div>
+        <div class="dates">
+          <label>Du <input type="date" id="releve-debut"></label>
+          <label>au <input type="date" id="releve-fin"></label>
+          <select id="releve-cat" aria-label="Catégorie">
+            <option value="urssaf">URSSAF</option>
+            <option value="especes">Espèces</option>
+            <option value="tout">Tout</option>
+          </select>
+        </div>
+      </div>
+
+      <section class="bloc">
+        <div class="bloc-tete">
+          <h2>Récapitulatif par personne</h2>
+          <button id="btn-csv" class="btn-contour" type="button">Exporter (tableur)</button>
+        </div>
+        <div class="table-defile"><table class="recap" id="recap"></table></div>
+      </section>
+
+      <section class="bloc">
+        <h2>Ton rythme <small class="discret petit">(URSSAF et espèces)</small></h2>
+        <dl class="chiffres" id="chiffres"></dl>
+        <p class="discret petit">Le rythme compte le temps entre ton premier et ton dernier pliage, en retirant les pauses de plus d'une heure. Les pliages ajoutés après coup (sur un autre jour) n'entrent pas dans le calcul.</p>
+        <div class="graphes">
+          <figure class="graphe"><figcaption id="titre-g-jours">Pliages par jour</figcaption><div id="g-jours" class="barres"></div></figure>
+          <figure class="graphe"><figcaption>Pliages selon l'heure de la journée</figcaption><div id="g-heures" class="barres"></div></figure>
+        </div>
+      </section>
+
+      <section class="bloc reglages">
+        <h2>Tarifs</h2>
+        <div class="tarifs">
+          <label class="champ"><span>Solo (€)</span><input id="tarif-solo" type="number" min="0" step="0.5" inputmode="decimal"></label>
+          <label class="champ"><span>Tandem (€)</span><input id="tarif-tandem" type="number" min="0" step="0.5" inputmode="decimal"></label>
+        </div>
+        <p class="discret petit">Un changement de tarif ne vaut que pour les pliages suivants : chaque pliage garde le prix du jour où il a été compté.</p>
+        <p id="compte" class="discret petit"></p>
+        <button id="btn-deconnexion" class="btn-texte" type="button">Se déconnecter</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- Confirmation d'annulation -->
+  <dialog id="dlg-annuler">
+    <h2>Annuler un pliage</h2>
+    <p id="annuler-texte"></p>
+    <div class="actions-dlg">
+      <button id="btn-garder" class="btn-texte" type="button">Garder</button>
+      <button id="btn-confirmer" class="btn-danger" type="button">Annuler ce pliage</button>
+    </div>
+  </dialog>
+
+  <!-- Ajout d'une personne dans une colonne -->
+  <dialog id="dlg-ajout">
+    <h2 id="ajout-titre"></h2>
+    <input id="ajout-recherche" type="search" placeholder="Nom" autocomplete="off" maxlength="30">
+    <ul class="ajout-liste" id="ajout-liste"></ul>
+    <div class="ajout-nouveau" id="ajout-nouveau" hidden>
+      <input id="ajout-tel" type="tel" inputmode="tel" placeholder="Téléphone (facultatif)">
+      <button id="btn-creer" class="btn-principal" type="button"></button>
+    </div>
+    <div class="actions-dlg">
+      <button id="btn-fermer-ajout" class="btn-texte" type="button">Fermer</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js?v=1"></script>
+</body>
+</html>

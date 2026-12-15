@@ -1,0 +1,6 @@
+// Bloc à ajouter dans les règles Firestore du projet Jarvis (console Firebase),
+// à côté des blocs Courses, Dépenses et CAP. La fonction proprio() y est déjà définie.
+// Le {chemin=**} couvre aussi les sous-collections (personnes, pliages).
+
+    // ----- Sky Max (propriétaire uniquement) -----
+    match /skymax/{chemin=**} { allow read, write: if proprio(); }
